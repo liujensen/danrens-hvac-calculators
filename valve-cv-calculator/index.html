@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control Valve Sizing Calculator (Cv / Kv) - DANRENS Free HVAC Tools</title>
+<meta name="description" content="Find the Kv or Cv a control valve needs from flow and pressure drop - or from coil heat load and water Delta-T.">
+<link rel="stylesheet" href="../assets/tools.css">
+<style>
+:root{--c-bg-soft:#f4f7fa;--c-border:#d7e0ea;--c-dark:#0f2233;--c-muted:#7c8e9e;
+--c-primary:#1257a8;--c-primary-dark:#0f3f76;--c-primary-light:#e8f0f9;--radius-lg:14px;
+--font-head:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;}
+*{box-sizing:border-box;}
+body{margin:0;background:#fff;color:#33475b;font:15px/1.6 var(--font-head);}
+.site-header{background:var(--c-primary-dark);color:#fff;padding:18px 24px;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;}
+.site-header .brand{font-weight:700;font-size:18px;letter-spacing:.06em;color:#fff;text-decoration:none;}
+.site-header .tag{font-size:12.5px;color:#cfe0f2;}
+.site-header a{color:#cfe0f2;}
+main{max-width:1080px;margin:0 auto;padding:32px 20px 40px;}
+h1{font-size:26px;color:var(--c-dark);margin:0 0 8px;}
+.lede{color:var(--c-muted);margin:0 0 26px;}
+.site-footer{border-top:1px solid var(--c-border);margin-top:36px;padding:22px 24px;font-size:13.5px;color:var(--c-muted);}
+.site-footer a{color:var(--c-primary);}
+.tool-wrap{margin-top:8px;}
+@media (max-width:820px){.tool-wrap{grid-template-columns:minmax(0,1fr);}}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="https://www.danrens.com">DANRENS</a>
+  <span class="tag">Free HVAC engineering tools &middot; open-source demo</span>
+</header>
+<main>
+  <h1>Control Valve Sizing Calculator (Cv / Kv)</h1>
+  <p class="lede">Find the Kv or Cv a control valve needs from flow and pressure drop - or from coil heat load and water Delta-T.</p>
+<form class="tool-wrap" data-tool="valve" novalidate>
+            <div class="tool-card">
+                <h2 class="tool-card__title">Duty point</h2>
+                <p class="tool-card__hint">Two of the three inputs — flow, pressure drop and fluid — are enough to fix the flow coefficient. Everything recalculates as you type.</p>
+
+                <div class="tool-field">
+                    <span class="tool-label">Flow rate</span>
+                    <div class="tool-seg">
+                        <label><input type="radio" name="source" value="direct" checked><span>I know the flow rate</span></label>
+                        <label><input type="radio" name="source" value="heat"><span>Work it out from heat load</span></label>
+                    </div>
+                </div>
+
+                <div data-src="direct">
+                    <div class="tool-row">
+                        <div class="tool-field">
+                            <label for="v-flow">Design flow rate</label>
+                            <input type="number" id="v-flow" name="flow" value="6" min="0" step="any" inputmode="decimal">
+                            <span class="tool-sub">The flow at design conditions, with the valve wide open.</span>
+                        </div>
+                        <div class="tool-field">
+                            <label for="v-flowu">Unit</label>
+                            <select id="v-flowu" name="flowUnit">
+                                <option value="m3h" selected>m³/h</option>
+                                <option value="ls">L/s</option>
+                                <option value="gpm">GPM (US)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div data-src="heat" hidden>
+                    <div class="tool-row">
+                        <div class="tool-field">
+                            <label for="v-hl">Coil heat load</label>
+                            <input type="number" id="v-hl" name="hl" value="100" min="0" step="any" inputmode="decimal">
+                        </div>
+                        <div class="tool-field">
+                            <label for="v-hlu">Unit</label>
+                            <select id="v-hlu" name="hlUnit">
+                                <option value="kw" selected>kW</option>
+                                <option value="rt">RT (refrigeration ton)</option>
+                                <option value="btuh">BTU/h</option>
+                                <option value="kcalh">kcal/h</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="tool-row">
+                        <div class="tool-field">
+                            <label for="v-dth">Water ΔT <span class="tool-sub">supply to return, in K</span></label>
+                            <input type="number" id="v-dth" name="dTh" value="5" min="0" step="any" inputmode="decimal">
+                        </div>
+                        <div class="tool-field"></div>
+                    </div>
+                    <p class="tool-card__hint" data-out="flowFromHeat" style="margin:-4px 0 18px;font-weight:600;color:var(--c-primary);"></p>
+                </div>
+
+                <div class="tool-row">
+                    <div class="tool-field">
+                        <label for="v-dp">Design pressure drop across the valve</label>
+                        <input type="number" id="v-dp" name="dp" value="0.3" min="0" step="any" inputmode="decimal">
+                        <span class="tool-sub">A practical target is 30–50 % of the total pressure drop of the coil circuit.</span>
+                    </div>
+                    <div class="tool-field">
+                        <label for="v-dpu">Unit</label>
+                        <select id="v-dpu" name="dpUnit">
+                            <option value="bar" selected>bar</option>
+                            <option value="kpa">kPa</option>
+                            <option value="psi">psi</option>
+                        </select>
+                    </div>
+                </div>
+
+                <details class="tool-advanced">
+                    <summary>Advanced</summary>
+                    <div class="tool-advanced__body">
+                        <div class="tool-field" style="margin-bottom:0;">
+                            <label for="v-sg">Specific gravity of the fluid</label>
+                            <input type="number" id="v-sg" name="sg" value="1" min="0.01" step="0.01" inputmode="decimal">
+                            <span class="tool-sub">Water = 1.00. Glycol mixtures are heavier — 30 % ethylene glycol is about 1.04 and 50 % about 1.07 at 20 °C, so use your supplier's table. The calculation also assumes no flashing or cavitation.</span>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <aside class="tool-side">
+                <div class="tool-result">
+                    <p class="tool-result__label">Required flow coefficient</p>
+                    <p class="tool-result__value"><span data-out="kv">—</span><span>Kv</span></p>
+                    <p class="tool-result__alt" data-out="cv"></p>
+                    <p class="tool-result__rec" data-out="rec"></p>
+                </div>
+
+                <div class="tool-steps">
+                    <h3>Working</h3>
+                    <dl>
+                        <dt>Flow rate</dt><dd data-step="flow">—</dd>
+                        <dt>Pressure drop</dt><dd data-step="dp">—</dd>
+                        <dt>Required Kv</dt><dd data-step="kvraw">—</dd>
+                        <dt>Specific gravity</dt><dd data-step="sg" style="font-weight:400;color:var(--c-muted);"></dd>
+                    </dl>
+                </div>
+
+                <div class="tool-cta">
+                    <p>Not sure whether you need a 2-way or a 3-way valve on that coil?</p>
+                    <a class="btn btn--accent" href="https://www.danrens.com/contact/">Ask Our Engineers <i>→</i></a>
+                </div>
+            </aside>
+        </form>
+</main>
+<footer class="site-footer">
+  <p><strong>About DANRENS</strong> - DANRENS (Quanzhou) Intelligent Equipment Co., Ltd is a China-based OEM/ODM manufacturer of FCU thermostats, electric valves, dampers, actuators, sensors and HVAC controls.</p>
+  <p>Live versions of these tools (plus more): <a href="https://www.danrens.com/tools/">www.danrens.com/tools</a> &middot; Company site: <a href="https://www.danrens.com">www.danrens.com</a></p>
+  <p>Released under the MIT License - see <code>LICENSE</code> in the repository root.</p>
+</footer>
+<script src="../assets/tools.js"></script>
+</body>
+</html>
