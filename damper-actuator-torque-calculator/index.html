@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Damper Actuator Torque Calculator - DANRENS Free HVAC Tools</title>
+<meta name="description" content="Size the actuator torque for rectangular multi-blade dampers from dimensions, blade arrangement, seals and design pressure.">
+<link rel="stylesheet" href="../assets/tools.css">
+<style>
+:root{--c-bg-soft:#f4f7fa;--c-border:#d7e0ea;--c-dark:#0f2233;--c-muted:#7c8e9e;
+--c-primary:#1257a8;--c-primary-dark:#0f3f76;--c-primary-light:#e8f0f9;--radius-lg:14px;
+--font-head:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;}
+*{box-sizing:border-box;}
+body{margin:0;background:#fff;color:#33475b;font:15px/1.6 var(--font-head);}
+.site-header{background:var(--c-primary-dark);color:#fff;padding:18px 24px;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;}
+.site-header .brand{font-weight:700;font-size:18px;letter-spacing:.06em;color:#fff;text-decoration:none;}
+.site-header .tag{font-size:12.5px;color:#cfe0f2;}
+.site-header a{color:#cfe0f2;}
+main{max-width:1080px;margin:0 auto;padding:32px 20px 40px;}
+h1{font-size:26px;color:var(--c-dark);margin:0 0 8px;}
+.lede{color:var(--c-muted);margin:0 0 26px;}
+.site-footer{border-top:1px solid var(--c-border);margin-top:36px;padding:22px 24px;font-size:13.5px;color:var(--c-muted);}
+.site-footer a{color:var(--c-primary);}
+.tool-wrap{margin-top:8px;}
+@media (max-width:820px){.tool-wrap{grid-template-columns:minmax(0,1fr);}}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="https://www.danrens.com">DANRENS</a>
+  <span class="tag">Free HVAC engineering tools &middot; open-source demo</span>
+</header>
+<main>
+  <h1>Damper Actuator Torque Calculator</h1>
+  <p class="lede">Size the actuator torque for rectangular multi-blade dampers from dimensions, blade arrangement, seals and design pressure.</p>
+<form class="tool-wrap" data-tool="damper" novalidate>
+            <div class="tool-card">
+                <h2 class="tool-card__title">Damper &amp; duty</h2>
+                <p class="tool-card__hint">For <strong>rectangular multi-blade dampers</strong>. Values recalculate as you type; the defaults describe a 1000 × 800 mm opposed-blade damper with edge seals at 1000 Pa.</p>
+
+                <div class="tool-field">
+                    <span class="tool-label">Dimension units</span>
+                    <div class="tool-seg">
+                        <label><input type="radio" name="units" value="mm" checked><span>mm</span></label>
+                        <label><input type="radio" name="units" value="inch"><span>inch</span></label>
+                    </div>
+                </div>
+
+                <div class="tool-row">
+                    <div class="tool-field">
+                        <label for="d-w">Damper width <span class="tool-sub">blade edge to blade edge</span></label>
+                        <input type="number" id="d-w" name="w" value="1000" min="0" step="any" inputmode="decimal">
+                    </div>
+                    <div class="tool-field">
+                        <label for="d-h">Damper height</label>
+                        <input type="number" id="d-h" name="h" value="800" min="0" step="any" inputmode="decimal">
+                    </div>
+                </div>
+
+                <div class="tool-row">
+                    <div class="tool-field">
+                        <label for="d-blade">Blade arrangement</label>
+                        <select id="d-blade" name="blade">
+                            <option value="opposed" selected>Opposed blade</option>
+                            <option value="parallel">Parallel blade</option>
+                        </select>
+                        <span class="tool-sub">Parallel blades take more torque at the same area.</span>
+                    </div>
+                    <div class="tool-field">
+                        <label for="d-seals">Seal type</label>
+                        <select id="d-seals" name="seals">
+                            <option value="none">No seals</option>
+                            <option value="seal" selected>Low-leakage edge seals</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="tool-row">
+                    <div class="tool-field">
+                        <label for="d-dp">Maximum differential pressure</label>
+                        <input type="number" id="d-dp" name="dp" value="1000" min="0" step="any" inputmode="decimal">
+                        <span class="tool-sub">The pressure the damper must close against, not the fan static pressure.</span>
+                    </div>
+                    <div class="tool-field">
+                        <label for="d-dpu">Pressure unit</label>
+                        <select id="d-dpu" name="dpUnit">
+                            <option value="pa" selected>Pa</option>
+                            <option value="inwg">in.wg</option>
+                        </select>
+                    </div>
+                </div>
+
+                <details class="tool-advanced">
+                    <summary>Advanced</summary>
+                    <div class="tool-advanced__body">
+                        <div class="tool-field" style="margin-bottom:0;">
+                            <label for="d-sf">Sizing factor</label>
+                            <input type="number" id="d-sf" name="sf" value="1.25" min="1" step="0.05" inputmode="decimal">
+                            <span class="tool-sub">Covers linkage loss, misalignment, dirt and ageing. 1.25 is equivalent to the 0.80 safety divisor used in some manufacturers' selection examples.</span>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <aside class="tool-side">
+                <div class="tool-result">
+                    <p class="tool-result__label">Required actuator torque</p>
+                    <p class="tool-result__value"><span data-out="torque">—</span><span>Nm</span></p>
+                    <p class="tool-result__alt" data-out="torqueAlt"></p>
+                    <p class="tool-result__rec" data-out="rec"></p>
+                </div>
+
+                <div class="tool-steps">
+                    <h3>Working</h3>
+                    <dl>
+                        <dt>Effective damper area</dt><dd data-step="area">—</dd>
+                        <dt>Torque loading</dt><dd data-step="factor">—</dd>
+                        <dt>Base torque</dt><dd data-step="base">—</dd>
+                        <dt>Design torque</dt><dd data-step="design">—</dd>
+                    </dl>
+                </div>
+
+                <div class="tool-cta">
+                    <p>Want us to double-check the selection against your damper schedule?</p>
+                    <a class="btn btn--accent" href="https://www.danrens.com/contact/">Send It To Us <i>→</i></a>
+                </div>
+            </aside>
+        </form>
+</main>
+<footer class="site-footer">
+  <p><strong>About DANRENS</strong> - DANRENS (Quanzhou) Intelligent Equipment Co., Ltd is a China-based OEM/ODM manufacturer of FCU thermostats, electric valves, dampers, actuators, sensors and HVAC controls.</p>
+  <p>Live versions of these tools (plus more): <a href="https://www.danrens.com/tools/">www.danrens.com/tools</a> &middot; Company site: <a href="https://www.danrens.com">www.danrens.com</a></p>
+  <p>Released under the MIT License - see <code>LICENSE</code> in the repository root.</p>
+</footer>
+<script src="../assets/tools.js"></script>
+</body>
+</html>
